@@ -1,0 +1,10 @@
+
+# Caminho: api/.gitignore
+node_modules/
+.env
+.env.*
+!.env.example
+secrets/
+service-account*.json
+*-service-account*.json
+npm-debug.log*
