@@ -1,15 +1,35 @@
 
- // Caminho: api/src/routes/products.js
 import { Router } from 'express';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from '../firebaseAdmin.js';
 
 const router = Router();
 
+function parsePriceInCents(value) {
+  let normalized = String(value ?? '').trim().replace(/\s/g, '');
+
+  if (!normalized) return null;
+
+  if (normalized.includes(',') && normalized.includes('.')) {
+    normalized = normalized.replace(/\./g, '').replace(',', '.');
+  } else {
+    normalized = normalized.replace(',', '.');
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    return null;
+  }
+
+  const [wholePart, decimalPart = ''] = normalized.split('.');
+  const cents = Number((decimalPart + '00').slice(0, 2));
+
+  return Number(wholePart) * 100 + cents;
+}
+
 function validateProduct(data) {
   const name = String(data?.name || '').trim();
   const category = String(data?.category || '').trim();
-  const price = Number(data?.price);
+  const priceInCents = parsePriceInCents(data?.price);
   const stock = Number(data?.stock);
 
   if (!name || name.length > 100) {
@@ -21,9 +41,9 @@ function validateProduct(data) {
   }
 
   if (
-    !Number.isFinite(price) ||
-    price < 0 ||
-    Math.round(price * 100) !== price * 100
+    priceInCents === null ||
+    !Number.isSafeInteger(priceInCents) ||
+    priceInCents < 0
   ) {
     throw new Error('Informe um preço válido com até duas casas decimais.');
   }
@@ -35,7 +55,7 @@ function validateProduct(data) {
   return {
     name,
     category,
-    price: Math.round(price * 100) / 100,
+    price: priceInCents / 100,
     stock,
   };
 }
@@ -104,7 +124,9 @@ router.put('/:id', async (req, res) => {
   const id = req.params.id;
 
   if (!id || id.length > 150 || id.includes('/')) {
-    return res.status(400).json({ error: 'Identificador de produto inválido.' });
+    return res.status(400).json({
+      error: 'Identificador de produto inválido.',
+    });
   }
 
   try {
@@ -113,7 +135,9 @@ router.put('/:id', async (req, res) => {
     const existing = await productRef.get();
 
     if (!existing.exists) {
-      return res.status(404).json({ error: 'Produto não encontrado.' });
+      return res.status(404).json({
+        error: 'Produto não encontrado.',
+      });
     }
 
     await productRef.update(product);
@@ -140,7 +164,9 @@ router.delete('/:id', async (req, res) => {
   const id = req.params.id;
 
   if (!id || id.length > 150 || id.includes('/')) {
-    return res.status(400).json({ error: 'Identificador de produto inválido.' });
+    return res.status(400).json({
+      error: 'Identificador de produto inválido.',
+    });
   }
 
   try {
@@ -148,12 +174,16 @@ router.delete('/:id', async (req, res) => {
     const existing = await productRef.get();
 
     if (!existing.exists) {
-      return res.status(404).json({ error: 'Produto não encontrado.' });
+      return res.status(404).json({
+        error: 'Produto não encontrado.',
+      });
     }
 
     await productRef.delete();
 
-    return res.json({ message: 'Produto excluído com sucesso.' });
+    return res.json({
+      message: 'Produto excluído com sucesso.',
+    });
   } catch (error) {
     console.error('Erro ao excluir produto:', error.code || error.message);
 

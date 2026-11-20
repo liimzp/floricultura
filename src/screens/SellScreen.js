@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -29,6 +30,20 @@ const PAYMENTS = [
   { id: 'cartao', label: 'Cartão', icon: 'card-outline' },
 ];
 
+// Fotos dos produtos cadastradas na pasta assets/products.
+const PRODUCT_IMAGES = {
+  'Buquê de tulipas': require('../../assets/products/buque-tulipas.jpg'),
+  'Buquê de rosas': require('../../assets/products/buque-rosas.jpg'),
+  'Girassol unitário': require('../../assets/products/girassol.jpg'),
+  'Orquídea': require('../../assets/products/orquidea.jpg'),
+  'Buquê de margaridas': require('../../assets/products/buque-margaridas.jpg'),
+  'Lírio': require('../../assets/products/lirio.jpg'),
+  'Arranjo de flores mistas': require('../../assets/products/arranjo-misto.jpg'),
+  'Vaso de suculentas': require('../../assets/products/suculentas.jpg'),
+  'Buquê de girassóis': require('../../assets/products/buque-girassois.jpg'),
+  'Cesta de flores': require('../../assets/products/cesta-flores.jpg'),
+};
+
 function showMessage(title, message) {
   if (Platform.OS === 'web') {
     window.alert(`${title}\n\n${message}`);
@@ -51,6 +66,8 @@ function ProductTile({ product, quantity, onAdd }) {
   const outOfStock =
     !Number.isSafeInteger(product.stock) || product.stock <= 0;
 
+  const productImage = PRODUCT_IMAGES[product.name];
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,13 +81,22 @@ function ProductTile({ product, quantity, onAdd }) {
         outOfStock && styles.outOfStockTile,
       ]}
     >
-      <View style={styles.tileIcon}>
-        <Ionicons
-          name="flower-outline"
-          size={28}
-          color={outOfStock ? colors.textSecondary : colors.primary}
+      {productImage ? (
+        <Image
+          source={productImage}
+          style={styles.tileImage}
+          resizeMode="cover"
+          accessibilityLabel={`Foto de ${product.name}`}
         />
-      </View>
+      ) : (
+        <View style={styles.tileIcon}>
+          <Ionicons
+            name="flower-outline"
+            size={28}
+            color={outOfStock ? colors.textSecondary : colors.primary}
+          />
+        </View>
+      )}
 
       {quantity > 0 ? (
         <View style={styles.quantityBadge}>
@@ -777,6 +803,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.background,
     marginBottom: spacing.md,
+  },
+  tileImage: {
+    width: '100%',
+    height: 110,
+    borderRadius: radius.md,
+    marginBottom: spacing.md,
+    backgroundColor: colors.background,
   },
   quantityBadge: {
     position: 'absolute',

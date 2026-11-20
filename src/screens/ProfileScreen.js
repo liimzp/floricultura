@@ -1,6 +1,4 @@
 
-// Caminho: src/screens/ProfileScreen.js
-
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -47,7 +45,7 @@ export default function ProfileScreen() {
 
         setProfile({
           name: data?.name || '',
-          businessName: data?.businessName || '',
+          businessName: data?.businessName || 'Entre Pétalas',
           phone: data?.phone || '',
           email: data?.email || user.email || '',
         });
@@ -155,7 +153,7 @@ export default function ProfileScreen() {
       >
         <Text style={styles.title}>Meu perfil 🌷</Text>
         <Text style={styles.subtitle}>
-          Confira e atualize os dados da sua floricultura.
+          Confira e atualize os dados da Entre Pétalas.
         </Text>
 
         <View style={styles.profileCard}>
@@ -198,7 +196,7 @@ export default function ProfileScreen() {
                 businessName: value,
               }))
             }
-            placeholder="Ex.: Floricultura Primavera"
+            placeholder="Entre Pétalas"
             placeholderTextColor={colors.textSecondary}
             autoCapitalize="words"
             maxLength={100}
@@ -270,7 +268,7 @@ export default function ProfileScreen() {
           <Text style={styles.logoutText}>Sair da conta</Text>
         </Pressable>
 
-        <Text style={styles.version}>Floricultura 🌷</Text>
+        <Text style={styles.version}>Entre Pétalas 🌷</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

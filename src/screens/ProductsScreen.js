@@ -1,6 +1,4 @@
 
- // Caminho: src/screens/ProductsScreen.js
-
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -33,14 +31,25 @@ function errorMessage(error) {
   return error?.message || 'Ocorreu um erro. Tente novamente.';
 }
 
-function parsePrice(value) {
-  const normalized = String(value).trim().replace(/\s/g, '');
+function parsePriceInCents(value) {
+  let normalized = String(value).trim().replace(/\s/g, '');
 
-  if (normalized.includes(',')) {
-    return Number(normalized.replace(/\./g, '').replace(',', '.'));
+  if (!normalized) return null;
+
+  if (normalized.includes(',') && normalized.includes('.')) {
+    normalized = normalized.replace(/\./g, '').replace(',', '.');
+  } else {
+    normalized = normalized.replace(',', '.');
   }
 
-  return Number(normalized);
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    return null;
+  }
+
+  const [wholePart, decimalPart = ''] = normalized.split('.');
+  const cents = Number((decimalPart + '00').slice(0, 2));
+
+  return Number(wholePart) * 100 + cents;
 }
 
 function ProductForm({ visible, product, onClose, onSave, saving }) {
@@ -65,7 +74,7 @@ function ProductForm({ visible, product, onClose, onSave, saving }) {
   }, [visible, product]);
 
   async function handleSave() {
-    const parsedPrice = parsePrice(price);
+    const priceInCents = parsePriceInCents(price);
     const parsedStock = Number(stock.trim());
 
     if (!name.trim() || !category.trim()) {
@@ -74,10 +83,9 @@ function ProductForm({ visible, product, onClose, onSave, saving }) {
     }
 
     if (
-      !price.trim() ||
-      !Number.isFinite(parsedPrice) ||
-      parsedPrice < 0 ||
-      Math.round(parsedPrice * 100) !== parsedPrice * 100
+      priceInCents === null ||
+      !Number.isSafeInteger(priceInCents) ||
+      priceInCents < 0
     ) {
       setFormError('Informe um preço válido com até duas casas decimais.');
       return;
@@ -100,7 +108,7 @@ function ProductForm({ visible, product, onClose, onSave, saving }) {
       await onSave({
         ...(product?.id ? { id: product.id } : {}),
         name: name.trim(),
-        price: parsedPrice,
+        price: priceInCents / 100,
         stock: parsedStock,
         category: category.trim(),
       });
@@ -378,7 +386,6 @@ export default function ProductsScreen() {
     }
   }
 
-  // Exclusão compatível com navegador e celular.
   function handleDelete(product) {
     async function confirmDelete() {
       setDeletingId(product.id);

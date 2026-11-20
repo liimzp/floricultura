@@ -1,6 +1,4 @@
 
-// Caminho: src/screens/AuthScreens.js
-
 import React, { useState } from 'react';
 
 import {
@@ -59,7 +57,7 @@ function AuthHeader({ subtitle }) {
         <Text style={styles.logoEmoji}>🌷</Text>
       </View>
 
-      <Text style={styles.brand}>Floricultura</Text>
+      <Text style={styles.brand}>Entre Pétalas</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </View>
   );
@@ -202,7 +200,7 @@ export function RegisterScreen({ navigation }) {
   const { register } = useAuth();
 
   const [name, setName] = useState('');
-  const [businessName, setBusinessName] = useState('');
+  const [businessName, setBusinessName] = useState('Entre Pétalas');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -280,7 +278,7 @@ export function RegisterScreen({ navigation }) {
 
             <Input
               label="Nome da floricultura"
-              placeholder="Ex.: Floricultura Primavera"
+              placeholder="Entre Pétalas"
               value={businessName}
               onChangeText={setBusinessName}
               autoCapitalize="words"
